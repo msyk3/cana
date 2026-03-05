@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>かわいいRPGバトル</title>
+
+<style>
+
+body{
+font-family:sans-serif;
+text-align:center;
+background:linear-gradient(135deg,#ffb6e6,#ffd6a5);
+}
+
+h1{
+margin-top:10px;
+}
+
+.game{
+width:420px;
+margin:auto;
+background:white;
+padding:20px;
+border-radius:20px;
+box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+.characters span{
+font-size:50px;
+cursor:pointer;
+margin:10px;
+}
+
+.battle{
+margin-top:10px;
+}
+
+.char{
+font-size:60px;
+}
+
+.hpbox{
+background:#ddd;
+height:20px;
+border-radius:10px;
+margin:8px 0;
+}
+
+.bar{
+height:20px;
+background:#ff6b6b;
+border-radius:10px;
+}
+
+button{
+padding:8px 12px;
+margin:4px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+}
+
+.attack{background:#ff7675;color:white;}
+.magic{background:#74b9ff;color:white;}
+special{background:#a29bfe;color:white;}
+.heal{background:#55efc4;}
+
+.log{
+margin-top:10px;
+height:120px;
+overflow:auto;
+background:#f1f2f6;
+padding:8px;
+border-radius:10px;
+text-align:left;
+font-size:13px;
+}
+
+.flash{
+animation:flash 0.4s alternate 4;
+}
+
+@keyframes flash{
+from{transform:scale(1);}
+to{transform:scale(1.4);}
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>✨かわいいRPGバトル✨</h1>
+
+<div class="game">
+
+<div id="select">
+<p>キャラを選んでね</p>
+
+<div class="characters">
+<span onclick="start('🧙‍♀️')">🧙‍♀️</span>
+<span onclick="start('🧚')">🧚</span>
+<span onclick="start('🐱')">🐱</span>
+</div>
+
+</div>
+
+<div id="battle" style="display:none">
+
+<div class="battle">
+
+<div id="playerChar" class="char"></div>
+<p>プレイヤー</p>
+<div class="hpbox"><div id="playerBar" class="bar"></div></div>
+<p id="playerHP"></p>
+
+<div id="enemyChar" class="char"></div>
+<p id="enemyName"></p>
+<div class="hpbox"><div id="enemyBar" class="bar"></div></div>
+<p id="enemyHP"></p>
+
+</div>
+
+<div>
+
+<button class="attack" onclick="attack()">⚔️</button>
+<button class="magic" onclick="magic()">✨</button>
+<button onclick="special()">💥</button>
+<button class="heal" onclick="heal()">💚</button>
+
+</div>
+
+<div id="log" class="log"></div>
+
+</div>
+
+</div>
+
+<script>
+
+let playerHP=120
+let enemyHP=80
+let stage=1
+let playerChar=""
+
+const enemies=[
+{emoji:"👾",name:"スライム"},
+{emoji:"🐸",name:"カエルモンスター"},
+{emoji:"🦇",name:"コウモリ"},
+{emoji:"🐢",name:"かたいカメ"}
+]
+
+const boss={emoji:"🐲",name:"ドラゴン",hp:200}
+
+function start(char){
+
+playerChar=char
+document.getElementById("playerChar").innerText=char
+
+document.getElementById("select").style.display="none"
+document.getElementById("battle").style.display="block"
+
+nextEnemy()
+
+}
+
+function nextEnemy(){
+
+if(stage==5){
+
+enemyHP=boss.hp
+document.getElementById("enemyChar").innerText=boss.emoji
+document.getElementById("enemyName").innerText="👑ボス "+boss.name
+
+}else{
+
+let e=enemies[Math.floor(Math.random()*enemies.length)]
+
+enemyHP=80+Math.floor(Math.random()*40)
+
+document.getElementById("enemyChar").innerText=e.emoji
+document.getElementById("enemyName").innerText=e.name
+
+}
+
+updateHP()
+
+log("ステージ "+stage)
+
+}
+
+function updateHP(){
+
+document.getElementById("playerHP").innerText="HP:"+playerHP
+document.getElementById("enemyHP").innerText="HP:"+enemyHP
+
+document.getElementById("playerBar").style.width=(playerHP/120*100)+"%"
+document.getElementById("enemyBar").style.width=(enemyHP/200*100)+"%"
+
+}
+
+function log(t){
+
+let box=document.getElementById("log")
+box.innerHTML+=t+"<br>"
+box.scrollTop=box.scrollHeight
+
+}
+
+function enemyTurn(){
+
+if(enemyHP<=0)return
+
+let damage=Math.floor(Math.random()*18)+8
+
+playerHP-=damage
+if(playerHP<0)playerHP=0
+
+log("敵の攻撃 "+damage)
+
+updateHP()
+
+check()
+
+}
+
+function attack(){
+
+let damage=Math.floor(Math.random()*15)+10
+
+enemyHP-=damage
+
+log("⚔️ "+damage)
+
+updateHP()
+
+check()
+
+setTimeout(enemyTurn,600)
+
+}
+
+function magic(){
+
+let damage=Math.floor(Math.random()*22)+15
+
+enemyHP-=damage
+
+log("✨魔法 "+damage)
+
+updateHP()
+
+check()
+
+setTimeout(enemyTurn,600)
+
+}
+
+function special(){
+
+let anim=document.getElementById("playerChar")
+
+anim.classList.add("flash")
+
+setTimeout(()=>anim.classList.remove("flash"),400)
+
+let damage=Math.floor(Math.random()*40)+20
+
+enemyHP-=damage
+
+log("💥必殺 "+damage)
+
+updateHP()
+
+check()
+
+setTimeout(enemyTurn,600)
+
+}
+
+function heal(){
+
+let h=Math.floor(Math.random()*18)+12
+
+playerHP+=h
+if(playerHP>120)playerHP=120
+
+log("💚回復 "+h)
+
+updateHP()
+
+setTimeout(enemyTurn,600)
+
+}
+
+function check(){
+
+if(enemyHP<=0){
+
+log("勝った！")
+
+stage++
+
+if(stage>5){
+
+alert("🏆クリア！")
+
+location.reload()
+
+}else{
+
+playerHP+=20
+if(playerHP>120)playerHP=120
+
+setTimeout(nextEnemy,1000)
+
+}
+
+}
+
+if(playerHP<=0){
+
+alert("ゲームオーバー")
+
+location.reload()
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
